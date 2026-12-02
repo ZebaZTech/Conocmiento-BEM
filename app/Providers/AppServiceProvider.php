@@ -2,7 +2,11 @@
 
 namespace App\Providers;
 
+use App\Models\Category;
+use App\Models\FocusSession;
 use App\Models\Task;
+use App\Policies\CategoryPolicy;
+use App\Policies\FocusSessionPolicy;
 use App\Policies\TaskPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -30,6 +34,8 @@ class AppServiceProvider extends ServiceProvider
         Schema::defaultStringLength(191);
 
         Gate::policy(Task::class, TaskPolicy::class);
+        Gate::policy(Category::class, CategoryPolicy::class);
+        Gate::policy(FocusSession::class, FocusSessionPolicy::class);
 
         RateLimiter::for('api', function (Request $request) {
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());

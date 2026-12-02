@@ -1,0 +1,7 @@
+name: Produccion
+variables:
+  - name: baseUrl
+    value: http://127.0.0.1:8000/api/v1
+    description: ""
+  - secret: true
+    name: token
