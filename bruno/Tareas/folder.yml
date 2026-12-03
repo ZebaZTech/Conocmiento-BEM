@@ -1,0 +1,7 @@
+info:
+  name: Tareas
+  type: folder
+  seq: 2
+
+request:
+  auth: inherit
