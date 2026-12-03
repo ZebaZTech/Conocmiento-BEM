@@ -1,0 +1,19 @@
+info:
+  name: pasar en progreso
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/sesiones-enfoque"
+  body:
+    type: json
+    data: '{"task_id":10,"minutes":25,"completed":true}'
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

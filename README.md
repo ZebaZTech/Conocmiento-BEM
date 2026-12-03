@@ -213,6 +213,51 @@ erDiagram
 | GET | `/admin/contact-messages/{contactMessage}` | Detalle de un mensaje |
 | DELETE | `/admin/contact-messages/{contactMessage}` | Elimina un mensaje |
 
+## Documentación de la API
+
+La API REST está disponible bajo el prefijo `/api/v1`. La documentación interactiva se genera con Scramble y es pública:
+
+- Interfaz web: `/docs/api`
+- Documento OpenAPI: `/docs/api.json`
+
+### Autenticación
+
+1. Envía `POST /api/v1/login` con `email`, `password` y `device_name`.
+2. Guarda el valor de `data.token` que devuelve la respuesta.
+3. Incluye el token en la cabecera `Authorization` de las peticiones autenticadas:
+
+```http
+Authorization: Bearer {token}
+```
+
+El token expira según `SANCTUM_TOKEN_EXPIRATION` (1440 minutos por defecto). El endpoint `POST /api/v1/logout` revoca el token usado en la petición actual.
+
+Ejemplo de inicio de sesión:
+
+```bash
+curl -X POST http://localhost:8000/api/v1/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"demo@example.com","password":"password","device_name":"curl"}'
+```
+
+Ejemplo de petición autenticada:
+
+```bash
+curl http://localhost:8000/api/v1/tareas \
+  -H "Authorization: Bearer {token}" \
+  -H "Accept: application/json"
+```
+
+La API aplica un límite de 60 peticiones por minuto por usuario o dirección IP. El login tiene un límite adicional de 5 intentos por minuto.
+
+### Regenerar la documentación
+
+El documento exportado se encuentra en `docs/openapi.json`. Para actualizarlo después de modificar controladores, validaciones o recursos:
+
+```bash
+php artisan scramble:export --path=docs/openapi.json
+```
+
 ## Ejecución local
 
 Requisitos: PHP 8.3 o superior, Composer, Node.js, npm y MySQL.

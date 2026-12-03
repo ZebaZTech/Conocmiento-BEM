@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    'api_colombia' => [
+        'base_url' => env('API_COLOMBIA_URL', 'https://api-colombia.com/api/v1'),
+        'timeout' => (int) env('API_COLOMBIA_TIMEOUT', 5),
+        'cache_ttl' => (int) env('API_COLOMBIA_CACHE_TTL', 86400),
+    ],
+
 ];

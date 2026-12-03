@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreFocusSessionRequest;
-use App\Models\FocusSession;
+use App\Services\FocusSessionRecorder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -29,19 +29,9 @@ class FocusSessionController extends Controller
         return view('focus.index', compact('tasks', 'sessions'));
     }
 
-    public function store(StoreFocusSessionRequest $request): JsonResponse|RedirectResponse
+    public function store(StoreFocusSessionRequest $request, FocusSessionRecorder $recorder): JsonResponse|RedirectResponse
     {
-        $data = $request->validated();
-        $data['user_id'] = $request->user()->id;
-        $data['minutes'] = (int) $data['minutes'];
-        $data['completed'] = $request->boolean('completed');
-        $data['started_at'] = now();
-
-        $session = FocusSession::create($data);
-
-        if ($session->completed && $session->task && $session->task->status === 'pendiente') {
-            $session->task->update(['status' => 'en_progreso']);
-        }
+        $session = $recorder->record($request->user(), $request->validated());
 
         if ($request->expectsJson()) {
             return response()->json([
