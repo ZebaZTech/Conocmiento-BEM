@@ -1,5 +1,6 @@
 <?php
 
+use App\Exceptions\ApiColombiaException;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
@@ -9,6 +10,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Sentry\Laravel\Integration;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -34,6 +36,20 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        $exceptions->render(function (ApiColombiaException $e, Request $request) {
+            if (! $request->is('api/*')) {
+                return null;
+            }
+
+            Log::warning('El servicio de API Colombia no está disponible.', [
+                'exception' => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'message' => 'El servicio de API Colombia no está disponible. Intenta de nuevo más tarde.',
+            ], 503);
+        });
 
         $exceptions->render(function (Throwable $e, Request $request) {
             if (! $request->is('api/*')) {
@@ -88,6 +104,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 || $e instanceof AuthorizationException
                 || $e instanceof ValidationException
                 || $e instanceof ModelNotFoundException
+                || $e instanceof ApiColombiaException
                 || ($e instanceof HttpExceptionInterface && $e->getStatusCode() < 500);
         });
     })->create();

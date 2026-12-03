@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CategoriaController;
+use App\Http\Controllers\Api\V1\ColombiaController;
 use App\Http\Controllers\Api\V1\ResumenController;
 use App\Http\Controllers\Api\V1\SesionEnfoqueController;
 use App\Http\Controllers\Api\V1\TareaController;
@@ -31,5 +32,14 @@ Route::prefix('v1')->middleware('throttle:api')->group(function () {
             ->names('api.v1.sesiones-enfoque');
 
         Route::get('/resumen', ResumenController::class)->name('api.v1.resumen');
+
+        Route::get('/colombia/departamentos', [ColombiaController::class, 'departamentos'])
+            ->name('api.v1.colombia.departamentos.index');
+        Route::get('/colombia/departamentos/{id}/ciudades', [ColombiaController::class, 'ciudades'])
+            ->whereNumber('id')
+            ->name('api.v1.colombia.departamentos.ciudades');
+        Route::get('/colombia/departamentos/{id}', [ColombiaController::class, 'departamento'])
+            ->whereNumber('id')
+            ->name('api.v1.colombia.departamentos.show');
     });
 });
