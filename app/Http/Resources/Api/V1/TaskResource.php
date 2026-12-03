@@ -2,9 +2,24 @@
 
 namespace App\Http\Resources\Api\V1;
 
+use App\Models\Category;
+use App\Models\Task;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property-read Task $resource
+ * @property int $id
+ * @property string $title
+ * @property string|null $notes
+ * @property string $status
+ * @property int $estimated_cycles
+ * @property int $completed_cycles
+ * @property Category|null $category
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ */
 class TaskResource extends JsonResource
 {
     public function toArray(Request $request): array
