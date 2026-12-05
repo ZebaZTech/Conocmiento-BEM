@@ -6,9 +6,10 @@ use App\Http\Controllers\Api\V1\ColombiaController;
 use App\Http\Controllers\Api\V1\ResumenController;
 use App\Http\Controllers\Api\V1\SesionEnfoqueController;
 use App\Http\Controllers\Api\V1\TareaController;
+use App\Http\Middleware\LogApiRequests;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('v1')->middleware('throttle:api')->group(function () {
+Route::prefix('v1')->middleware([LogApiRequests::class, 'throttle:api'])->group(function () {
     Route::post('/login', [AuthController::class, 'login'])
         ->middleware('throttle:login')
         ->name('api.v1.login');

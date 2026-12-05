@@ -9,6 +9,7 @@ http:
   body:
     type: json
     data: '{"email":"test@example.com","password":"password","device_name":"bruno"}'
+  auth: inherit
 
 runtime:
   scripts:

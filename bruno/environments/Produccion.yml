@@ -1,7 +1,6 @@
 name: Produccion
 variables:
   - name: baseUrl
-    value: http://127.0.0.1:8000/api/v1
-    description: ""
+    value: https://focuswork-fxl1.onrender.com/api/v1
   - secret: true
     name: token
