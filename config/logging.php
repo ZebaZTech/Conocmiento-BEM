@@ -1,5 +1,7 @@
 <?php
 
+use Logtail\Monolog\LogtailClient;
+use Logtail\Monolog\LogtailHandler;
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
 use Monolog\Handler\SyslogUdpHandler;
@@ -110,6 +112,17 @@ return [
                 'stream' => 'php://stderr',
             ],
             'formatter' => env('LOG_STDERR_FORMATTER'),
+            'processors' => [PsrLogMessageProcessor::class],
+        ],
+
+        'betterstack' => [
+            'driver' => 'monolog',
+            'level' => env('LOG_LEVEL', 'debug'),
+            'handler' => LogtailHandler::class,
+            'handler_with' => [
+                'sourceToken' => (string) env('BETTER_STACK_SOURCE_TOKEN', ''),
+                'endpoint' => env('BETTER_STACK_SOURCE_ENDPOINT') ?: LogtailClient::URL,
+            ],
             'processors' => [PsrLogMessageProcessor::class],
         ],
 
