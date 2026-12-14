@@ -5,10 +5,10 @@ info:
 
 http:
   method: GET
-  url: "{{baseUrl}}/tareas?estado=pendiente&orden=title&direccion=asc"
+  url: "{{baseUrl}}/tareas?estado=hecha&orden=title&direccion=asc"
   params:
     - name: estado
-      value: pendiente
+      value: hecha
       type: query
     - name: orden
       value: title
