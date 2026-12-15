@@ -41,4 +41,8 @@ return [
         'cache_ttl' => (int) env('API_COLOMBIA_CACHE_TTL', 86400),
     ],
 
+    'monitoreo' => [
+        'sonda_activa' => filter_var(env('MONITOREO_SONDA_ACTIVA', false), FILTER_VALIDATE_BOOL),
+    ],
+
 ];

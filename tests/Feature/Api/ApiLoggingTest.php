@@ -47,7 +47,7 @@ test('el contexto del log no contiene datos personales ni credenciales', functio
             return false;
         }
 
-        if (array_keys($context) !== ['method', 'path', 'status', 'duration_ms', 'user_id', 'route']) {
+        if (array_keys($context) !== ['method', 'path', 'status', 'duration_ms', 'user_id', 'route', 'client']) {
             return false;
         }
 

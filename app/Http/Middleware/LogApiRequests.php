@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
+use Sentry\State\Scope;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
@@ -34,6 +35,8 @@ class LogApiRequests
 
     private function log(Request $request, int $status, int|float|false $startedAt): void
     {
+        $client = $this->clientFrom($request);
+
         try {
             $context = [
                 'method' => $request->getMethod(),
@@ -44,6 +47,7 @@ class LogApiRequests
                     : 0.0,
                 'user_id' => $request->user()?->getAuthIdentifier(),
                 'route' => $request->route()?->getName(),
+                'client' => $client,
             ];
 
             if ($status >= 500) {
@@ -56,6 +60,27 @@ class LogApiRequests
         } catch (Throwable) {
             // El registro nunca debe interrumpir ni alterar la respuesta.
         }
+
+        if ($client !== null) {
+            try {
+                \Sentry\configureScope(function (Scope $scope) use ($client): void {
+                    $scope->setTag('cliente', $client);
+                });
+            } catch (Throwable) {
+                // El etiquetado de Sentry nunca debe interrumpir ni alterar la respuesta.
+            }
+        }
+    }
+
+    private function clientFrom(Request $request): ?string
+    {
+        $client = $request->header('X-Cliente');
+
+        if (! is_string($client) || preg_match('/^[a-z0-9_-]{1,20}$/', $client) !== 1) {
+            return null;
+        }
+
+        return $client;
     }
 
     private function statusFromException(Throwable $exception): int
