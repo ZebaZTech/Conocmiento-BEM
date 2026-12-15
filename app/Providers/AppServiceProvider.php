@@ -22,6 +22,7 @@ use Dedoc\Scramble\Support\Generator\Types\ObjectType;
 use Dedoc\Scramble\Support\Generator\Types\StringType;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
@@ -76,6 +77,28 @@ class AppServiceProvider extends ServiceProvider
                 }
             }
         });
+
+        Scramble::registerApi('v2', [
+            'info' => [
+                'title' => 'Focus Work API v2',
+                'version' => '2.0.0',
+                'description' => "Documentación de la API v2 de Focus Work.\n\n## Autenticación\n\nLa API v2 reutiliza los tokens Bearer emitidos por `POST /api/v1/login`. Envía el token en la cabecera `Authorization` de todas las peticiones autenticadas.\n\n## Paginación\n\nEl listado de tareas devuelve `items` y `pagination` con `current_page`, `per_page`, `total`, `has_more` y `next_page`.\n\n## Errores\n\nLos errores usan JSON con el campo `message`. Los códigos habituales son 401, 403, 404, 422 y 429.",
+            ],
+            'ui' => [
+                'title' => 'Focus Work API v2',
+            ],
+        ])
+            ->expose(ui: 'docs/api/v2', document: 'docs/api/v2.json')
+            ->routes(fn (Route $route) => str_starts_with($route->uri, 'api/v2'))
+            ->withDocumentTransformers(function (OpenApi $openApi): void {
+                foreach ($openApi->paths as $path) {
+                    $pathString = '/'.ltrim($path->path, '/');
+
+                    foreach ($path->operations as $operation) {
+                        $this->configureV2Operation($operation, $pathString);
+                    }
+                }
+            });
     }
 
     private function configureApiOperation(Operation $operation, string $path): void
@@ -170,6 +193,21 @@ class AppServiceProvider extends ServiceProvider
                     ],
                 ],
             ]);
+        }
+    }
+
+    private function configureV2Operation(Operation $operation, string $path): void
+    {
+        $method = strtolower($operation->method);
+
+        $statuses = match (true) {
+            $path === '/v2/tareas' && $method === 'get' => [422],
+            $path === '/v2/tareas/{task}' && $method === 'get' => [403, 404],
+            default => [],
+        };
+
+        foreach ($statuses as $status) {
+            $this->addErrorResponse($operation, $status);
         }
     }
 
