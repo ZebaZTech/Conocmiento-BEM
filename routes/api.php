@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\ColombiaController;
 use App\Http\Controllers\Api\V1\ResumenController;
 use App\Http\Controllers\Api\V1\SesionEnfoqueController;
 use App\Http\Controllers\Api\V1\TareaController;
+use App\Http\Controllers\Api\V2\DiagnosticoController;
 use App\Http\Controllers\Api\V2\ResumenController as ResumenControllerV2;
 use App\Http\Controllers\Api\V2\TareaController as TareaControllerV2;
 use App\Http\Middleware\LogApiRequests;
@@ -52,5 +53,6 @@ Route::prefix('v2')->middleware([LogApiRequests::class, 'throttle:api'])->group(
         Route::get('/tareas', [TareaControllerV2::class, 'index'])->name('api.v2.tareas.index');
         Route::get('/tareas/{task}', [TareaControllerV2::class, 'show'])->name('api.v2.tareas.show');
         Route::get('/resumen', ResumenControllerV2::class)->name('api.v2.resumen');
+        Route::get('/diagnostico/error', DiagnosticoController::class)->name('api.v2.diagnostico.error');
     });
 });
