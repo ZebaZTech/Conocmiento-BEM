@@ -18,6 +18,7 @@ test('la documentacion v2 es publica y solo describe rutas v2', function () {
         '/v2/tareas',
         '/v2/tareas/{task}',
         '/v2/resumen',
+        '/v2/reportes/tareas.xlsx',
     ]);
 
     foreach (array_keys($document['paths']) as $path) {
@@ -52,7 +53,26 @@ test('la documentacion v2 documenta seguridad, parametros y errores en espanol',
         ->toBe('Recurso no encontrado.');
 
     expect(collect($document['tags'])->pluck('name')->all())
-        ->toEqualCanonicalizing(['Tareas', 'Resumen']);
+        ->toEqualCanonicalizing(['Tareas', 'Resumen', 'Reportes']);
+
+    expect(data_get($document, ['paths', '/v2/reportes/tareas.xlsx', 'get', 'responses', '422', 'description']))
+        ->toBe('Los datos enviados no son válidos.')
+        ->and(data_get($document, ['paths', '/v2/reportes/tareas.xlsx', 'get', 'responses', '200', 'content', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'schema']))
+        ->toMatchArray(['type' => 'string', 'format' => 'binary']);
+
+    $reportParameters = collect(data_get($document, ['paths', '/v2/reportes/tareas.xlsx', 'get', 'parameters']))
+        ->pluck('name')
+        ->all();
+
+    expect($reportParameters)->toEqualCanonicalizing([
+        'estado',
+        'categoria_id',
+        'q',
+        'desde',
+        'hasta',
+        'orden',
+        'direccion',
+    ]);
 
     $taskParameters = collect(data_get($document, ['paths', '/v2/tareas', 'get', 'parameters']))
         ->pluck('name')
