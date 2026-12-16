@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V2;
 
 use App\Http\Controllers\Controller;
+use App\Services\DailyFocusAverage;
 use App\Services\DashboardStats;
 use Dedoc\Scramble\Attributes\Api;
 use Dedoc\Scramble\Attributes\Endpoint;
@@ -18,7 +19,7 @@ class ResumenController extends Controller
         title: 'Obtener resumen',
         description: "Devuelve las estadísticas del usuario autenticado. Incluye los mismos campos de la v1 y agrega average_daily_minutes.\n\n- sesiones_completadas_hoy: cantidad de sesiones completadas en el día actual.\n- minutos_enfoque_semana: suma de minutos de sesiones completadas en la semana actual.\n- average_daily_minutes: promedio de minutos de enfoque de los últimos 7 días, incluidos los días sin actividad, redondeado a un decimal.\n- tareas_por_estado: cantidad de tareas agrupadas por estado pendiente, en_progreso y hecha.\n- minutos_ultimos_7_dias: minutos de enfoque por día para los últimos 7 días, con fecha y minutos.\n- minutos_por_categoria: minutos de enfoque agrupados por categoría, con nombre, color y minutos.",
     )]
-    public function __invoke(Request $request, DashboardStats $stats): JsonResponse
+    public function __invoke(Request $request, DashboardStats $stats, DailyFocusAverage $average): JsonResponse
     {
         $data = $stats->forUser($request->user());
 
@@ -44,7 +45,7 @@ class ResumenController extends Controller
             ->values()
             ->all();
 
-        $promedioDiario = round((float) $data['dailyFocus']->avg('minutes'), 1);
+        $promedioDiario = $average->average($data['dailyFocus']);
 
         return response()->json([
             'data' => [
