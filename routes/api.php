@@ -55,6 +55,8 @@ Route::prefix('v2')->middleware([LogApiRequests::class, 'throttle:api'])->group(
         Route::get('/tareas/{task}', [TareaControllerV2::class, 'show'])->name('api.v2.tareas.show');
         Route::get('/resumen', ResumenControllerV2::class)->name('api.v2.resumen');
         Route::get('/reportes/tareas.xlsx', [ReporteController::class, 'tareasXlsx'])->name('api.v2.reportes.tareas.xlsx');
+        Route::get('/reportes/tareas.pdf', [ReporteController::class, 'tareasPdf'])->name('api.v2.reportes.tareas.pdf');
+        Route::get('/reportes/resumen.xlsx', [ReporteController::class, 'resumenXlsx'])->name('api.v2.reportes.resumen.xlsx');
         Route::get('/diagnostico/error', DiagnosticoController::class)->name('api.v2.diagnostico.error');
     });
 });
