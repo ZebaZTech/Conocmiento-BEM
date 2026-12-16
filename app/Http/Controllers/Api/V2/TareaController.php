@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V2\IndexTareaRequest;
 use App\Http\Resources\Api\V2\TareaResource;
 use App\Models\Task;
+use App\Queries\TareaReporteQuery;
 use Dedoc\Scramble\Attributes\Api;
 use Dedoc\Scramble\Attributes\Endpoint;
 use Dedoc\Scramble\Attributes\Group;
@@ -34,29 +35,16 @@ class TareaController extends Controller
     {
         $data = $request->validated();
         $perPage = (int) ($data['per_page'] ?? 15);
-        $order = $data['orden'] ?? 'created_at';
-        $direction = $data['direccion'] ?? 'desc';
 
-        $tasks = $request->user()
-            ->tasks()
-            ->with('category')
-            ->withCount([
-                'focusSessions as completed_cycles' => fn ($query) => $query->where('completed', true),
-            ])
-            ->when(! empty($data['estado']), fn ($query) => $query->where('status', $data['estado']))
-            ->when(! empty($data['categoria_id']), fn ($query) => $query->where('category_id', $data['categoria_id']))
-            ->when(! empty($data['q']), function ($query) use ($data) {
-                $term = '%'.$data['q'].'%';
-
-                $query->where(function ($subquery) use ($term) {
-                    $subquery->where('title', 'like', $term)
-                        ->orWhere('notes', 'like', $term);
-                });
-            })
-            ->when(! empty($data['desde']), fn ($query) => $query->whereDate('created_at', '>=', $data['desde']))
-            ->when(! empty($data['hasta']), fn ($query) => $query->whereDate('created_at', '<=', $data['hasta']))
-            ->orderBy($order, $direction)
-            ->paginate($perPage);
+        $tasks = (new TareaReporteQuery)->apply(
+            $request->user()
+                ->tasks()
+                ->with('category')
+                ->withCount([
+                    'focusSessions as completed_cycles' => fn ($query) => $query->where('completed', true),
+                ]),
+            $data,
+        )->paginate($perPage);
 
         return response()->json([
             'items' => TareaResource::collection($tasks->getCollection())->resolve($request),
