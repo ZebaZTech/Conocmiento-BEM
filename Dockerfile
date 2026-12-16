@@ -24,7 +24,9 @@ RUN apt-get update && apt-get install -y \
     && docker-php-ext-install pdo pdo_pgsql pdo_mysql gd zip bcmath
 
 ENV COMPOSER_ALLOW_SUPERUSER=1
-RUN a2enmod rewrite
+RUN a2enmod rewrite \
+    && printf 'Timeout 120\n' > /etc/apache2/conf-available/timeout.conf \
+    && a2enconf timeout
 
 # DocumentRoot en /public y .htaccess permitido (necesario para las rutas de Laravel)
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
@@ -37,6 +39,7 @@ WORKDIR /var/www/html
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 COPY . .
+COPY docker/php-reportes.ini /usr/local/etc/php/conf.d/zz-reportes.ini
 RUN composer install --no-dev --optimize-autoloader --no-interaction
 
 # Assets compilados en la etapa 1

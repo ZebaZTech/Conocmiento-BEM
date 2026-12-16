@@ -203,6 +203,8 @@ class AppServiceProvider extends ServiceProvider
         $statuses = match (true) {
             $path === '/v2/tareas' && $method === 'get' => [422],
             $path === '/v2/tareas/{task}' && $method === 'get' => [403, 404],
+            $path === '/v2/reportes/tareas.xlsx' && $method === 'get' => [422],
+            $path === '/v2/reportes/tareas.pdf' && $method === 'get' => [422],
             default => [],
         };
 

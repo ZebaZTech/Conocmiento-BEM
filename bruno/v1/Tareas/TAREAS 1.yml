@@ -8,7 +8,7 @@ http:
   url: "{{baseUrl}}/tareas"
   body:
     type: json
-    data: '{"title":"Prueba","status":"pendiente","estimated_cycles":3}'
+    data: '{"title":"Programación de diseño y año","status":"pendiente","estimated_cycles":3}'
   auth: inherit
 
 settings:

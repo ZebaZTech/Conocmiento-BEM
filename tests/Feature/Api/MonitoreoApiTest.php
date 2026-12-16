@@ -64,5 +64,8 @@ test('la sonda no aparece en la documentación v2', function () {
         '/v2/tareas',
         '/v2/tareas/{task}',
         '/v2/resumen',
+        '/v2/reportes/tareas.xlsx',
+        '/v2/reportes/tareas.pdf',
+        '/v2/reportes/resumen.xlsx',
     ]);
 });
