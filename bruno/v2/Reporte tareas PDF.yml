@@ -1,0 +1,23 @@
+info:
+  name: Reporte tareas PDF
+  type: http
+  seq: 8
+
+http:
+  method: GET
+  url: "{{baseUrlV2}}/reportes/tareas.pdf?estado=hecha&desde=2026-01-01"
+  params:
+    - name: estado
+      value: hecha
+      type: query
+    - name: desde
+      value: 2026-01-01
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
