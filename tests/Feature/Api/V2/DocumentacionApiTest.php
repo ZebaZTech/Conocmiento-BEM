@@ -19,6 +19,8 @@ test('la documentacion v2 es publica y solo describe rutas v2', function () {
         '/v2/tareas/{task}',
         '/v2/resumen',
         '/v2/reportes/tareas.xlsx',
+        '/v2/reportes/tareas.pdf',
+        '/v2/reportes/resumen.xlsx',
     ]);
 
     foreach (array_keys($document['paths']) as $path) {
@@ -58,6 +60,12 @@ test('la documentacion v2 documenta seguridad, parametros y errores en espanol',
     expect(data_get($document, ['paths', '/v2/reportes/tareas.xlsx', 'get', 'responses', '422', 'description']))
         ->toBe('Los datos enviados no son válidos.')
         ->and(data_get($document, ['paths', '/v2/reportes/tareas.xlsx', 'get', 'responses', '200', 'content', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'schema']))
+        ->toMatchArray(['type' => 'string', 'format' => 'binary'])
+        ->and(data_get($document, ['paths', '/v2/reportes/tareas.pdf', 'get', 'responses', '422', 'description']))
+        ->toBe('Los datos enviados no son válidos.')
+        ->and(data_get($document, ['paths', '/v2/reportes/tareas.pdf', 'get', 'responses', '200', 'content', 'application/pdf', 'schema']))
+        ->toMatchArray(['type' => 'string', 'format' => 'binary'])
+        ->and(data_get($document, ['paths', '/v2/reportes/resumen.xlsx', 'get', 'responses', '200', 'content', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'schema']))
         ->toMatchArray(['type' => 'string', 'format' => 'binary']);
 
     $reportParameters = collect(data_get($document, ['paths', '/v2/reportes/tareas.xlsx', 'get', 'parameters']))
